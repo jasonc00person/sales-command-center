@@ -38,11 +38,18 @@ export async function POST(request: NextRequest) {
     // Analyze with Claude
     const analysis = await analyzeTranscript(fullTranscript, recordingUrl);
 
-    // Use call_date from n8n if provided, otherwise fall back to created_at
-    const callDate = data.call_date ?? (createdAt ? createdAt.split("T")[0] : null);
-    if (callDate) {
-      analysis.call_date = callDate;
+    // Force the date from Fathom — never trust Claude's date
+    // Try call_date first, then parse created_at, ignore anything from Claude
+    let forcedDate: string | null = null;
+    if (data.call_date && data.call_date !== "undefined" && /^\d{4}-\d{2}-\d{2}/.test(data.call_date)) {
+      forcedDate = data.call_date.slice(0, 10);
+    } else if (createdAt && createdAt.includes("T")) {
+      forcedDate = createdAt.slice(0, 10);
     }
+    if (forcedDate) {
+      analysis.call_date = forcedDate;
+    }
+    console.log(`[webhook] Date: forced=${forcedDate}, call_date=${data.call_date}, created_at=${createdAt}, final=${analysis.call_date}`);
 
     console.log(
       `[webhook] Result: ${analysis.prospect_name} → ${analysis.outcome} (${analysis.call_date})`
