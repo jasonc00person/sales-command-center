@@ -1,7 +1,5 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  maxDuration: 60,
-};
+const nextConfig: NextConfig = {};
 
 export default nextConfig;
