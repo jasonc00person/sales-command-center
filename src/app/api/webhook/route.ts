@@ -38,10 +38,10 @@ export async function POST(request: NextRequest) {
     // Analyze with Claude
     const analysis = await analyzeTranscript(fullTranscript, recordingUrl);
 
-    // Always use Fathom's created_at as the call date, converted to Central time
-    if (createdAt) {
-      const d = new Date(createdAt);
-      analysis.call_date = d.toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+    // Use call_date from n8n if provided, otherwise fall back to created_at
+    const callDate = data.call_date ?? (createdAt ? createdAt.split("T")[0] : null);
+    if (callDate) {
+      analysis.call_date = callDate;
     }
 
     console.log(
