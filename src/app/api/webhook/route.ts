@@ -38,8 +38,8 @@ export async function POST(request: NextRequest) {
     // Analyze with Claude
     const analysis = await analyzeTranscript(fullTranscript, recordingUrl);
 
-    // Fallback: use Fathom's created_at if Claude couldn't extract a date
-    if (!analysis.call_date && createdAt) {
+    // Always use Fathom's created_at as the call date — it's the actual recording date
+    if (createdAt) {
       analysis.call_date = createdAt.split("T")[0];
     }
 
